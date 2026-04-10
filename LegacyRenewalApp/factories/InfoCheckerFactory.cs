@@ -3,7 +3,7 @@ using LegacyRenewalApp.policies;
 
 namespace LegacyRenewalApp.factories;
 
-public class InfoCheckerFactory
+public static class InfoCheckerFactory
 {
     public static IInvoiceInfoChecker GetChecker()
     {

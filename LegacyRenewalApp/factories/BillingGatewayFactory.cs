@@ -3,7 +3,7 @@ using LegacyRenewalApp.wrappers;
 
 namespace LegacyRenewalApp.factories;
 
-public class BillingGatewayFactory
+public static class BillingGatewayFactory
 {
     public static IBillingGateway GetBillingGateway()
     {

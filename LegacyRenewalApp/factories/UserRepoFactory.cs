@@ -2,7 +2,7 @@ using LegacyRenewalApp.interfaces;
 
 namespace LegacyRenewalApp.factories;
 
-public class UserRepoFactory
+public static class UserRepoFactory
 {
     public static ICustomerRepo GetCustomerRepo()
     {

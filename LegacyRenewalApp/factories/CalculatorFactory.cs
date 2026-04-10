@@ -3,7 +3,7 @@ using LegacyRenewalApp.policies;
 
 namespace LegacyRenewalApp.factories;
 
-public class CalculatorFactory
+public static class CalculatorFactory
 {
     public static ITaxCalculator GetTaxCalculator()
     {
