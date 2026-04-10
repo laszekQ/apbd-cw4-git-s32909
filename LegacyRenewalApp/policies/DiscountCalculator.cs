@@ -31,13 +31,12 @@ public class DiscountCalculator : IDiscountCalculator
     
     public Discount CalculateSegmentDiscount(decimal baseAmount, string segment, bool edu)
     {
-        Discount discount = _segmentDiscounts[segment];
-        if (discount != null && ((segment == "Education" && !edu) || segment != "Education"))
-            return discount;
+        if (_segmentDiscounts.ContainsKey(segment) && ((segment == "Education" && edu) || segment != "Education"))
+            return new Discount(_segmentDiscounts[segment].DiscountAmount * baseAmount, _segmentDiscounts[segment].Note);
         return new Discount(0, "");
     }
 
-    public Discount CalculateLoyaltyDiscount(decimal baseAmount, int years, bool useLoyalty, int points)
+    public Discount CalculateLoyaltyDiscount(decimal baseAmount, int years)
     {
         decimal discountAmount = 0m;
         string notes = string.Empty;
@@ -52,13 +51,6 @@ public class DiscountCalculator : IDiscountCalculator
         {
             discountAmount += baseAmount * discount.DiscountAmount;
             notes += discount.Note;
-        }
-        
-        if (useLoyalty && points > 0)
-        {
-            int pointsToUse = points > PointsLimit ? PointsLimit : points;
-            discountAmount += pointsToUse;
-            notes += $"loyalty points used: {pointsToUse}; ";
         }
         
         return new Discount(discountAmount, notes);
@@ -76,9 +68,19 @@ public class DiscountCalculator : IDiscountCalculator
         
         if (discount != null)
         {
-            return discount;
+            return new Discount(discount.DiscountAmount * baseAmount, discount.Note);
         }
         
+        return new Discount(0, "");
+    }
+
+    public Discount CalculateLoyaltyPoints(bool useLoyalty, int points)
+    {
+        if (useLoyalty && points > 0)
+        {
+            int pointsToUse = points > PointsLimit ? PointsLimit : points;
+            return new Discount(pointsToUse, $"loyalty points used: {pointsToUse}; ");
+        }
         return new Discount(0, "");
     }
 

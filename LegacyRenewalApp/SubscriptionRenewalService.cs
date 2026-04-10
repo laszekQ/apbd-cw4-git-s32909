@@ -38,13 +38,17 @@ namespace LegacyRenewalApp
                 discountCalculator.CalculateSegmentDiscount(baseAmount, customer.Segment, plan.IsEducationEligible);
 
             Discount loyaltyDiscount =
-                discountCalculator.CalculateLoyaltyDiscount(baseAmount, customer.YearsWithCompany, useLoyaltyPoints, customer.LoyaltyPoints);
+                discountCalculator.CalculateLoyaltyDiscount(baseAmount, customer.YearsWithCompany);
 
             Discount teamDiscount =
                 discountCalculator.CalculateTeamDiscount(baseAmount, seatCount);
+
+            Discount loyaltyPointDiscount =
+                discountCalculator.CalculateLoyaltyPoints(useLoyaltyPoints, customer.LoyaltyPoints);
             
-            decimal discountAmount = segmentDiscount.DiscountAmount + loyaltyDiscount.DiscountAmount + teamDiscount.DiscountAmount;
-            string notes = segmentDiscount.Note + loyaltyDiscount.Note + teamDiscount.Note;
+            decimal discountAmount = segmentDiscount.DiscountAmount + loyaltyDiscount.DiscountAmount + 
+                                     teamDiscount.DiscountAmount + loyaltyPointDiscount.DiscountAmount;
+            string notes = segmentDiscount.Note + loyaltyDiscount.Note + teamDiscount.Note + loyaltyPointDiscount.Note;
 
             Discount subtotalAfterDiscountsStruct = discountCalculator.CalculateDiscountSubtotal(baseAmount, discountAmount);
             
@@ -55,7 +59,6 @@ namespace LegacyRenewalApp
 
             SupportFee supportSupportFee = supportFeeCalculator.CalculateSupportFee(normalizedPlanCode, includePremiumSupport);
             notes += supportSupportFee.Note;
-            
             
             IPaymentFeeCalculator paymentFeeCalculator = CalculatorFactory.GetPaymentFeeCalculator();
 
