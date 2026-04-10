@@ -8,7 +8,8 @@ namespace LegacyRenewalApp
     public class SubscriptionRenewalService
     {
         private readonly IBillingGateway _billingGateway = BillingGatewayFactory.GetBillingGateway();
-
+        private readonly decimal _seatCost = 12m;
+        
         public RenewalInvoice CreateRenewalInvoice(
             int customerId,
             string planCode,
@@ -17,7 +18,8 @@ namespace LegacyRenewalApp
             bool includePremiumSupport,
             bool useLoyaltyPoints)
         {
-            InvoiceInfoChecker.Check(customerId, planCode, seatCount, paymentMethod);
+            IInvoiceInfoChecker infoChecker = InfoCheckerFactory.GetChecker(); 
+            infoChecker.Check(customerId, planCode, seatCount, paymentMethod);
 
             string normalizedPlanCode = planCode.Trim().ToUpperInvariant();
             string normalizedPaymentMethod = paymentMethod.Trim().ToUpperInvariant();
@@ -28,12 +30,9 @@ namespace LegacyRenewalApp
             var customer = customerRepository.GetById(customerId);
             var plan = planRepository.GetByCode(normalizedPlanCode);
 
-            if (!customer.IsActive)
-            {
-                throw new InvalidOperationException("Inactive customers cannot renew subscriptions");
-            }
+            infoChecker.CheckCustomer(customer);
 
-            decimal baseAmount = (plan.MonthlyPricePerSeat * seatCount * 12m) + plan.SetupFee;
+            decimal baseAmount = (plan.MonthlyPricePerSeat * seatCount * _seatCost) + plan.SetupFee;
             
             IDiscountCalculator discountCalculator = CalculatorFactory.GetDiscountCalculator();
             Discount segmentDiscount =

@@ -1,10 +1,11 @@
 using System;
+using LegacyRenewalApp.interfaces;
 
 namespace LegacyRenewalApp.policies;
 
-public class InvoiceInfoChecker
+public class InvoiceInfoChecker : IInvoiceInfoChecker
 {
-    public static void Check(int customerId, string planCode, int seatCount, string paymentMethod)
+    public void Check(int customerId, string planCode, int seatCount, string paymentMethod)
     {
         if (customerId <= 0)
         {
@@ -25,5 +26,11 @@ public class InvoiceInfoChecker
         {
             throw new ArgumentException("Payment method is required");
         }
+    }
+
+    public void CheckCustomer(Customer customer)
+    {
+        if (customer == null)
+            throw new InvalidOperationException("Inactive customers cannot renew subscriptions");
     }
 }
