@@ -28,6 +28,7 @@ public class DiscountCalculator : IDiscountCalculator
     };
     
     private const int PointsLimit = 200;
+    private const decimal MinimalDiscountedSubtotal = 300m;
     
     public Discount CalculateSegmentDiscount(decimal baseAmount, string segment, bool edu)
     {
@@ -80,5 +81,17 @@ public class DiscountCalculator : IDiscountCalculator
         }
         
         return new Discount(0, "");
+    }
+
+    public Discount CalculateDiscountSubtotal(decimal baseAmount, decimal discountAmount)
+    {
+        string note = "";
+        decimal subtotalAfterDiscount = baseAmount - discountAmount;
+        if (subtotalAfterDiscount < 300m)
+        {
+            subtotalAfterDiscount = 300m;
+            note = "minimum discounted subtotal applied; ";
+        }
+        return new Discount(subtotalAfterDiscount, note);
     }
 }

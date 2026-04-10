@@ -2,13 +2,12 @@ using System;
 using LegacyRenewalApp.factories;
 using LegacyRenewalApp.interfaces;
 using LegacyRenewalApp.policies;
-using LegacyRenewalApp.wrappers;
 
 namespace LegacyRenewalApp
 {
     public class SubscriptionRenewalService
     {
-        IBillingGateway _billingGateway = BillingGatewayFactory.GetBillingGateway();
+        private readonly IBillingGateway _billingGateway = BillingGatewayFactory.GetBillingGateway();
 
         public RenewalInvoice CreateRenewalInvoice(
             int customerId,
@@ -49,12 +48,10 @@ namespace LegacyRenewalApp
             decimal discountAmount = segmentDiscount.DiscountAmount + loyaltyDiscount.DiscountAmount + teamDiscount.DiscountAmount;
             string notes = segmentDiscount.Note + loyaltyDiscount.Note + teamDiscount.Note;
 
-            decimal subtotalAfterDiscount = baseAmount - discountAmount;
-            if (subtotalAfterDiscount < 300m)
-            {
-                subtotalAfterDiscount = 300m;
-                notes += "minimum discounted subtotal applied; ";
-            }
+            Discount subtotalAfterDiscountsStruct = discountCalculator.CalculateDiscountSubtotal(baseAmount, discountAmount);
+            
+            decimal subtotalAfterDiscount = subtotalAfterDiscountsStruct.DiscountAmount;
+            notes += subtotalAfterDiscountsStruct.Note;
 
             decimal supportFee = 0m;
             if (includePremiumSupport)
