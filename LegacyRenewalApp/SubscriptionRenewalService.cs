@@ -1,7 +1,6 @@
 using System;
 using LegacyRenewalApp.factories;
 using LegacyRenewalApp.interfaces;
-using LegacyRenewalApp.policies;
 
 namespace LegacyRenewalApp
 {
@@ -58,42 +57,24 @@ namespace LegacyRenewalApp
             notes += supportSupportFee.Note;
             
             
+            IPaymentFeeCalculator paymentFeeCalculator = CalculatorFactory.GetPaymentFeeCalculator();
+
+            PaymentFee paymentFeeStruct = paymentFeeCalculator.CalculatePaymentFee(normalizedPaymentMethod);
             decimal paymentFee = 0m;
-            if (normalizedPaymentMethod == "CARD")
-            {
-                paymentFee = (subtotalAfterDiscount + supportSupportFee.Amount) * 0.02m;
-                notes += "card payment fee; ";
-            }
-            else if (normalizedPaymentMethod == "BANK_TRANSFER")
-            {
-                paymentFee = (subtotalAfterDiscount + supportSupportFee.Amount) * 0.01m;
-                notes += "bank transfer fee; ";
-            }
-            else if (normalizedPaymentMethod == "PAYPAL")
-            {
-                paymentFee = (subtotalAfterDiscount + supportSupportFee.Amount) * 0.035m;
-                notes += "paypal fee; ";
-            }
-            else if (normalizedPaymentMethod == "INVOICE")
-            {
-                paymentFee = 0m;
-                notes += "invoice payment; ";
-            }
-            else
-            {
-                throw new ArgumentException("Unsupported payment method");
-            }
+            if (normalizedPaymentMethod != "INVOICE")
+                paymentFee = (subtotalAfterDiscount + supportSupportFee.Amount) * paymentFeeStruct.Multiplier;
+            notes += paymentFeeStruct.Note;
 
             ITaxCalculator taxCalculator = CalculatorFactory.GetTaxCalculator();
             decimal taxBase = subtotalAfterDiscount + supportSupportFee.Amount + paymentFee;
             decimal taxAmount = taxCalculator.CalculateTax(taxBase, customer.Country);
             decimal finalAmount = taxBase + taxAmount;
 
-            if (finalAmount < 500m)
-            {
-                finalAmount = 500m;
+            decimal checkedAmount = infoChecker.CheckInvoiceAmount(finalAmount);
+            
+            if (finalAmount < checkedAmount)
                 notes += "minimum invoice amount applied; ";
-            }
+            finalAmount = checkedAmount;
 
             var invoice = new RenewalInvoice
             {

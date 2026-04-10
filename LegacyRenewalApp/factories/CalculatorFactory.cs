@@ -19,4 +19,9 @@ public class CalculatorFactory
     {
         return new SupportFeeCalculator();
     }
+
+    public static IPaymentFeeCalculator GetPaymentFeeCalculator()
+    {
+        return new PaymentFeeCalculator();
+    }
 }

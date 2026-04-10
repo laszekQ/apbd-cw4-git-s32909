@@ -5,6 +5,8 @@ namespace LegacyRenewalApp.policies;
 
 public class InvoiceInfoChecker : IInvoiceInfoChecker
 {
+    private const decimal MinimumInvoiceAmount = 500m;
+
     public void Check(int customerId, string planCode, int seatCount, string paymentMethod)
     {
         if (customerId <= 0)
@@ -32,5 +34,12 @@ public class InvoiceInfoChecker : IInvoiceInfoChecker
     {
         if (customer == null)
             throw new InvalidOperationException("Inactive customers cannot renew subscriptions");
+    }
+
+    public decimal CheckInvoiceAmount(decimal invoiceAmount)
+    {
+        if (invoiceAmount < MinimumInvoiceAmount)
+            return MinimumInvoiceAmount;
+        return invoiceAmount;
     }
 }
