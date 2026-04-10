@@ -9,4 +9,9 @@ public class CalculatorFactory
     {
         return new TaxCalculator();
     }
+
+    public static IDiscountCalculator GetDiscountCalculator()
+    {
+        return new DiscountCalculator();
+    }
 }
