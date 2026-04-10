@@ -6,6 +6,6 @@ public class SubscriptionPlanFactory
 {
     public static ISubscriptionPlanRepo GetSubscriptionPlanRepo()
     {
-        return new SubscriptionPlanRepository();
+        return new SubscriptionPlanRepository();                                                                            
     }
 }

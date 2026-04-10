@@ -1,11 +1,15 @@
 using System;
 using LegacyRenewalApp.factories;
+using LegacyRenewalApp.interfaces;
 using LegacyRenewalApp.policies;
+using LegacyRenewalApp.wrappers;
 
 namespace LegacyRenewalApp
 {
     public class SubscriptionRenewalService
     {
+        IBillingGateway _billingGateway = new BillingGatewayWrapper();
+
         public RenewalInvoice CreateRenewalInvoice(
             int customerId,
             string planCode,
@@ -185,18 +189,9 @@ namespace LegacyRenewalApp
                 Notes = notes.Trim(),
                 GeneratedAt = DateTime.UtcNow
             };
-
-            LegacyBillingGateway.SaveInvoice(invoice);
-
-            if (!string.IsNullOrWhiteSpace(customer.Email))
-            {
-                string subject = "Subscription renewal invoice";
-                string body =
-                    $"Hello {customer.FullName}, your renewal for plan {normalizedPlanCode} " +
-                    $"has been prepared. Final amount: {invoice.FinalAmount:F2}.";
-
-                LegacyBillingGateway.SendEmail(customer.Email, subject, body);
-            }
+            
+            _billingGateway.SaveInvoice(invoice);
+            _billingGateway.SendEmail(customer.Email, customer.FullName, normalizedPlanCode, invoice.FinalAmount);
 
             return invoice;
         }
