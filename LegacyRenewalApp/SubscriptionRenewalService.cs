@@ -8,7 +8,7 @@ namespace LegacyRenewalApp
 {
     public class SubscriptionRenewalService
     {
-        IBillingGateway _billingGateway = new BillingGatewayWrapper();
+        IBillingGateway _billingGateway = BillingGatewayFactory.GetBillingGateway();
 
         public RenewalInvoice CreateRenewalInvoice(
             int customerId,
@@ -145,26 +145,9 @@ namespace LegacyRenewalApp
                 throw new ArgumentException("Unsupported payment method");
             }
 
-            decimal taxRate = 0.20m;
-            if (customer.Country == "Poland")
-            {
-                taxRate = 0.23m;
-            }
-            else if (customer.Country == "Germany")
-            {
-                taxRate = 0.19m;
-            }
-            else if (customer.Country == "Czech Republic")
-            {
-                taxRate = 0.21m;
-            }
-            else if (customer.Country == "Norway")
-            {
-                taxRate = 0.25m;
-            }
-
+            ITaxCalculator taxCalculator = CalculatorFactory.GetTaxCalculator();
             decimal taxBase = subtotalAfterDiscount + supportFee + paymentFee;
-            decimal taxAmount = taxBase * taxRate;
+            decimal taxAmount = taxCalculator.CalculateTax(taxBase, customer.Country);
             decimal finalAmount = taxBase + taxAmount;
 
             if (finalAmount < 500m)

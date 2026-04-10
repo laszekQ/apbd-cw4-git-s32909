@@ -1,0 +1,12 @@
+using LegacyRenewalApp.interfaces;
+using LegacyRenewalApp.policies;
+
+namespace LegacyRenewalApp.factories;
+
+public class CalculatorFactory
+{
+    public static ITaxCalculator GetTaxCalculator()
+    {
+        return new TaxCalculator();
+    }
+}
