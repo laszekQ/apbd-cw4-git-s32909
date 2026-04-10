@@ -2,7 +2,6 @@ using System.Collections.Generic;
 using LegacyRenewalApp.interfaces;
 
 namespace LegacyRenewalApp.policies;
-public record Discount(decimal DiscountAmount, string Note);
 
 public class DiscountCalculator : IDiscountCalculator
 {

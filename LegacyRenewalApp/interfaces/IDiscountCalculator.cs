@@ -1,6 +1,5 @@
-using LegacyRenewalApp.policies;
-
 namespace LegacyRenewalApp.interfaces;
+public record Discount(decimal DiscountAmount, string Note);
 
 public interface IDiscountCalculator
 {

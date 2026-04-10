@@ -14,4 +14,9 @@ public class CalculatorFactory
     {
         return new DiscountCalculator();
     }
+
+    public static ISupportFeeCalculator GetSupportFeeCalculator()
+    {
+        return new SupportFeeCalculator();
+    }
 }

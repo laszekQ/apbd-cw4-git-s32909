@@ -52,39 +52,26 @@ namespace LegacyRenewalApp
             decimal subtotalAfterDiscount = subtotalAfterDiscountsStruct.DiscountAmount;
             notes += subtotalAfterDiscountsStruct.Note;
 
-            decimal supportFee = 0m;
-            if (includePremiumSupport)
-            {
-                if (normalizedPlanCode == "START")
-                {
-                    supportFee = 250m;
-                }
-                else if (normalizedPlanCode == "PRO")
-                {
-                    supportFee = 400m;
-                }
-                else if (normalizedPlanCode == "ENTERPRISE")
-                {
-                    supportFee = 700m;
-                }
+            ISupportFeeCalculator supportFeeCalculator = CalculatorFactory.GetSupportFeeCalculator();
 
-                notes += "premium support included; ";
-            }
-
+            SupportFee supportSupportFee = supportFeeCalculator.CalculateSupportFee(normalizedPlanCode, includePremiumSupport);
+            notes += supportSupportFee.Note;
+            
+            
             decimal paymentFee = 0m;
             if (normalizedPaymentMethod == "CARD")
             {
-                paymentFee = (subtotalAfterDiscount + supportFee) * 0.02m;
+                paymentFee = (subtotalAfterDiscount + supportSupportFee.Amount) * 0.02m;
                 notes += "card payment fee; ";
             }
             else if (normalizedPaymentMethod == "BANK_TRANSFER")
             {
-                paymentFee = (subtotalAfterDiscount + supportFee) * 0.01m;
+                paymentFee = (subtotalAfterDiscount + supportSupportFee.Amount) * 0.01m;
                 notes += "bank transfer fee; ";
             }
             else if (normalizedPaymentMethod == "PAYPAL")
             {
-                paymentFee = (subtotalAfterDiscount + supportFee) * 0.035m;
+                paymentFee = (subtotalAfterDiscount + supportSupportFee.Amount) * 0.035m;
                 notes += "paypal fee; ";
             }
             else if (normalizedPaymentMethod == "INVOICE")
@@ -98,7 +85,7 @@ namespace LegacyRenewalApp
             }
 
             ITaxCalculator taxCalculator = CalculatorFactory.GetTaxCalculator();
-            decimal taxBase = subtotalAfterDiscount + supportFee + paymentFee;
+            decimal taxBase = subtotalAfterDiscount + supportSupportFee.Amount + paymentFee;
             decimal taxAmount = taxCalculator.CalculateTax(taxBase, customer.Country);
             decimal finalAmount = taxBase + taxAmount;
 
@@ -117,7 +104,7 @@ namespace LegacyRenewalApp
                 SeatCount = seatCount,
                 BaseAmount = Math.Round(baseAmount, 2, MidpointRounding.AwayFromZero),
                 DiscountAmount = Math.Round(discountAmount, 2, MidpointRounding.AwayFromZero),
-                SupportFee = Math.Round(supportFee, 2, MidpointRounding.AwayFromZero),
+                SupportFee = Math.Round(supportSupportFee.Amount, 2, MidpointRounding.AwayFromZero),
                 PaymentFee = Math.Round(paymentFee, 2, MidpointRounding.AwayFromZero),
                 TaxAmount = Math.Round(taxAmount, 2, MidpointRounding.AwayFromZero),
                 FinalAmount = Math.Round(finalAmount, 2, MidpointRounding.AwayFromZero),
